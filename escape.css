@@ -1,0 +1,103 @@
+
+.escape-shell { --room-color: #173b74; --room-accent: #a8edff; padding-block: clamp(24px, 4vw, 48px) 56px; }
+.escape-block { font-size: .87rem; font-weight: 700; line-height: 1.4; }
+.escape-button { margin-top: auto; }
+.escape-button {
+  display: inline-block; padding: 9px 14px; border: 2px solid var(--room-color); border-radius: 9px;
+  background: var(--room-color); color: white; font-weight: 700; font-size: .93rem; line-height: 1.4; text-decoration: none;
+}
+.escape-button:hover { filter: brightness(.88); }
+.escape-button.secondary { color: var(--room-color); background: white; }
+.escape-launch {
+  display: grid; grid-template-columns: clamp(110px, 22%, 174px) minmax(0, 1fr);
+  align-items: center; gap: clamp(14px, 2.5vw, 24px); margin-top: 18px; scroll-margin-top: 16px;
+  padding: clamp(10px, 2vw, 15px); border: 1px solid var(--line);
+  border-left: 5px solid var(--room-color); border-radius: var(--radius);
+  background: white; box-shadow: var(--shadow);
+}
+.escape-launch-copy { min-width: 0; }
+.escape-launch-copy .escape-block { color: var(--room-color); }
+.escape-launch-copy h2 { margin-block: .2em .3em; font-size: clamp(1.25rem, 2.6vw, 1.85rem); color: var(--ink); }
+.escape-launch-copy h2 + p { color: var(--muted); font-size: .87rem; }
+.escape-launch-copy .escape-button { margin-top: 9px; }
+.escape-room-banner {
+  border-radius: var(--radius); color: white; overflow: hidden;
+  background: linear-gradient(122deg, var(--room-color), #142b4c);
+  padding: clamp(16px, 3vw, 29px);
+}
+.escape-room-banner.has-art {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 31vw, 315px);
+  align-items: center; gap: clamp(16px, 3vw, 30px);
+}
+.escape-room-banner h1 { font-size: clamp(1.75rem, 4.1vw, 3.25rem); overflow-wrap: anywhere; }
+.escape-room-banner:not(.has-art) h1 { font-size: clamp(1.5rem, 3.5vw, 2.6rem); }
+.escape-room-banner .escape-block { margin-bottom: .5rem; color: var(--room-accent); }
+.escape-back { display: inline-block; color: white; margin-bottom: 9px; font-size: .9rem; }
+.comic-panel {
+  aspect-ratio: 1; width: 100%; border: 3px solid #15243a;
+  background-color: var(--room-color); background-size: 306% 204%; background-repeat: no-repeat;
+  background-position: var(--art-x, 0%) var(--art-y, 0%);
+  border-radius: 9px; box-shadow: 3px 3px 0 rgb(20 35 55 / 20%);
+}
+.comic-entry { background-image: url("comic-entry.jpg"); }
+.comic-inside { background-image: url("comic-inside.jpg"); }
+.art-reactor { --art-x: 50%; }
+.art-tiles { --art-x: 100%; }
+.art-order { --art-y: 100%; }
+.art-plan { --art-x: 50%; --art-y: 100%; }
+.art-exit { --art-x: 100%; --art-y: 100%; }
+.escape-comic-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(155px, 27vw, 305px);
+  align-items: start; gap: clamp(16px, 3vw, 32px);
+}
+.escape-comic-layout > div { min-width: 0; }
+@media (max-width: 650px) {
+  .escape-room-banner.has-art, .escape-comic-layout { grid-template-columns: minmax(0, 1fr); }
+  .escape-room-banner .comic-panel, .escape-comic-layout .comic-panel { width: min(65vw, 190px); }
+  .escape-comic-layout .comic-panel { grid-row: 1; width: min(43vw, 150px); }
+  .escape-launch { grid-template-columns: minmax(0, 100px) minmax(0, 1fr); }
+}
+@media (max-width: 390px) {
+  .escape-launch { grid-template-columns: minmax(0, 75px) minmax(0, 1fr); }
+}
+
+
+.escape-panel { margin: 18px 0 0; padding: clamp(16px, 3.5vw, 34px); border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: var(--shadow); }
+.escape-panel h2 { margin-bottom: 12px; }
+.escape-intro { max-width: 840px; }
+.escape-rules { margin-bottom: 20px; padding-inline-start: 1.5rem; }
+.escape-rules li + li { margin-top: 5px; }
+.escape-name-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 11px 0 13px; }
+.escape-panel label { display: grid; width: 100%; gap: 6px; font-weight: 700; }
+.escape-panel input { width: 100%; min-width: 0; border: 1px solid #738ea7; border-radius: 8px; padding: 9px 10px; color: var(--ink); background: #fbfdff; }
+.escape-panel input[aria-invalid=true] { border-color: #b03535; }
+.escape-error { font-weight: 700; color: #973328; margin: 10px 0; }
+.escape-score { display: grid; grid-template-columns: auto 1fr auto; gap: 12px 17px; align-items: center; background: white; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; margin-top: 17px; }
+.escape-score > div { display: grid; line-height: 1.35; }
+.escape-score span { font-size: .88rem; color: var(--muted); }
+.escape-score progress { width: 100%; min-width: 50px; accent-color: var(--room-color); }
+.escape-stage { color: var(--room-color); font-size: .87rem; font-weight: 700; display: flex; gap: 10px; align-items: center; }
+.escape-stage span { border: 1px solid #c3d3e4; background: #edf5ff; border-radius: 999px; padding: 2px 9px; }
+.escape-trial h2 { margin-top: 12px; max-width: 67ch; font-size: clamp(1.25rem, 2.9vw, 1.9rem); text-wrap: pretty; line-height: 1.45; overflow-wrap: anywhere; }
+.escape-answer-row { display: flex; gap: 8px; max-width: 470px; margin-top: 7px; }
+.escape-answer-row button { flex-shrink: 0; }
+.escape-hints { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.escape-hints li { display: grid; padding: 11px 13px; background: #fff5dc; border: 1px solid #ead295; border-radius: 9px; color: #5f4209; gap: 3px; }
+.escape-feedback { border: 1px solid currentColor; border-radius: 9px; padding: 12px 15px; margin-block: 13px; }
+.escape-feedback p { margin-top: 4px; }
+.escape-shell .is-correct { background: #e1f7eb; color: #075a42; }
+.escape-shell .is-incorrect { background: #fff0ed; color: #973428; }
+.escape-result h2 { margin-top: 9px; font-size: clamp(1.6rem, 3.6vw, 2.45rem); }
+.escape-result-score { display: inline-flex; flex-wrap: wrap; gap: 5px 15px; padding: 9px 15px; border-radius: 10px; margin: 0 0 12px; align-items: baseline; }
+.escape-result-score strong { font-size: 1.9rem; }
+.escape-result-markers { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0; margin: 14px 0; }
+.escape-result-markers li { padding: 2px 7px; border-radius: 5px; font-size: .88rem; font-weight: 700; }
+.escape-mark { margin-left: 3px; }
+.escape-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.escape-sr { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; }
+@media (max-width: 650px) {
+  .escape-name-fields { grid-template-columns: minmax(0, 1fr); }
+  .escape-score { grid-template-columns: auto 1fr; }
+  .escape-score button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 350px) { .escape-answer-row { flex-wrap: wrap; } }
