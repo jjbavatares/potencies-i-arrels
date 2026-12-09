@@ -3,6 +3,8 @@
 const { groups, lessons } = window.MATH_CONTENT;
 const app = document.getElementById("app");
 const mainNav = document.getElementById("main-nav");
+const examRoute = "#exercicis/examen";
+const activitiesRoute = "#exercicis/activitats";
 const byGroup = (id) => lessons.filter((lesson) => lesson.group === id);
 const route = (lesson) => "#" + lesson.group + "/" + lesson.id;
 const lastLesson = (group) => byGroup(group).at(-1);
@@ -131,7 +133,8 @@ function lessonDiagram(id) {
 function navigation(activeGroup) {
   mainNav.innerHTML = '<a href="#inici"' + current(!activeGroup) + '>Inici</a>'
     + groups.map((group) => '<a href="' + route(byGroup(group.id)[0]) + '"'
-      + current(group.id === activeGroup) + ">" + escapeHtml(group.title) + "</a>").join("");
+      + current(group.id === activeGroup) + ">" + escapeHtml(group.title) + "</a>").join("")
+    + '<a href="' + examRoute + '"' + current(activeGroup === "exercicis") + '>Exercicis</a>';
 }
 
 function experiment() {
@@ -160,7 +163,9 @@ function home() {
     + '<div class="hero-art">' + art + (window.MATH_HAS_COVER
       ? '<img class="cover-image" src="portada.png" alt="Il·lustració de ciència-ficció amb formes geomètriques i símbols matemàtics">' : '')
     + '</div></section><section class="path" aria-labelledby="ruta"><h2 id="ruta">Apartats del tema</h2>'
-    + '<div class="card-grid">' + cards + '</div></section>' + experiment() + '</main>';
+    + '<div class="card-grid">' + cards
+    + '<article class="card" data-color="teal"><h3>6. Exercicis</h3><p>Examen de pràctica i activitats amb resolució pas a pas.</p>'
+    + '<a href="' + examRoute + '">Obre l’apartat</a></article></div></section>' + experiment() + '</main>';
 }
 
 function sidebar(lesson) {
@@ -173,12 +178,14 @@ function sidebar(lesson) {
     const pages = entries.length > 1 ? entries.map((entry) => '<li><a href="' + route(entry) + '"'
       + current(entry === lesson) + ">" + escapeHtml(entry.id + " " + entry.title) + "</a></li>").join("") : "";
     const subsections = '<ul class="toc-subsections">' + pages
-      + '<li><a class="toc-practice" href="' + practiceRoute(group.id) + '">Bateria d’activitats · 20</a></li>'
+      + '<li><a class="toc-practice" href="' + practiceRoute(group.id) + '">Bateria d’activitats</a></li>'
       + '<li><a class="toc-challenge" href="' + POWER_ESCAPE.path(group.id) + '">Escape room</a></li></ul>';
     return '<li class="toc-section" data-color="' + group.color + '">' + heading + subsections + "</li>";
   }).join("");
   return '<aside class="sidebar"><details open><summary>Índex del tema</summary>'
-    + '<nav aria-label="Apartats del tema"><ul class="toc-list">' + sections + "</ul></nav></details></aside>";
+    + '<nav aria-label="Apartats del tema"><ul class="toc-list">' + sections
+    + '<li class="toc-section" data-color="teal"><a class="toc-heading" href="' + examRoute + '"><span>6.</span><span>Exercicis</span></a>'
+    + '<ul class="toc-subsections">' + exerciseLinks(true) + '</ul></li></ul></nav></details></aside>';
 }
 
 
@@ -207,6 +214,64 @@ function practicePanel(group) {
         + '<ol class="steps">' + part.steps.map(step => '<li>' + practiceMath(step) + '</li>').join("")
         + '</ol></details></div>').join("") + '</article>').join("")
     + '</div></section>';
+}
+
+function exerciseMath(value) {
+  return escapeHtml(value).replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+}
+
+function exerciseLinks(inSidebar = false) {
+  const links = [[examRoute, "6.1 Examen de pràctica"], [activitiesRoute, "6.2 Activitats"]];
+  return links.map(([href, label]) => {
+    const link = '<a href="' + href + '"' + current(window.location.hash === href || (href === examRoute && window.location.hash === "#exercicis")) + ">" + label + "</a>";
+    return inSidebar ? "<li>" + link + "</li>" : link;
+  }).join("");
+}
+
+function exercisePage(hash) {
+  const isExam = hash !== activitiesRoute;
+  const { questions, activities } = window.MATH_EXERCICIS;
+  const exam = () => '<section class="panel" aria-labelledby="practice-exam-title">'
+    + '<h2 id="practice-exam-title">6.1 Examen de pràctica</h2>'
+    + '<p>No es pot fer servir la calculadora. Escriu els passos i justifica el signe quan es demani.</p>'
+    + '<div class="exam-actions">'
+    + '<a class="cta" href="examen-practica-potencies.pdf" download>Descarrega l’examen (PDF)</a>'
+    + '<button class="cta exam-correction-button" type="button" aria-expanded="false" aria-controls="practice-exam-correction" data-exam-correction>Correcció</button></div>'
+    + '<aside class="exam-grading" aria-labelledby="practice-exam-grading"><h3 id="practice-exam-grading">Com es puntua</h3>'
+    + '<p>Cada pregunta val <strong>2 punts</strong>. El valor de cada apartat és <strong>2 ÷ el nombre d’apartats de la pregunta</strong>. '
+    + 'Per exemple, en una pregunta de cinc apartats, cadascun val 0,4 punts.</p>'
+    + '<p>La nota sobre 10 és la suma de totes les puntuacions parcials. <strong>La nota és orientativa</strong>: '
+    + 'a l’hora d’avaluar, el professor pot tenir en compte altres criteris que no apareixen aquí.</p></aside>'
+    + questions.map(({ title, instructions, items }, index) =>
+      '<section class="exam-question"><h3>' + (index + 1) + '. ' + escapeHtml(title) + ' <small>2 punts</small></h3>'
+      + instructions.map((line) => "<p>" + escapeHtml(line) + "</p>").join("")
+      + '<ol type="a">' + items.map(([expression]) => "<li>" + exerciseMath(expression) + "</li>").join("") + "</ol></section>"
+    ).join("")
+    + '<section class="exam-correction" id="practice-exam-correction" tabindex="-1" hidden>'
+    + '<h3>Correcció de l’examen</h3>'
+    + questions.map(({ title, items }, index) =>
+      '<section class="exam-question"><h4>' + (index + 1) + ". " + escapeHtml(title) + '</h4><ol type="a">'
+      + items.map(([expression, solution, explanation]) => '<li>'
+        + '<p>' + exerciseMath(expression) + '</p>'
+        + (explanation ? '<p>' + escapeHtml(explanation) + '</p>' : "")
+        + (solution ? '<ol class="steps">' + solution.split(" = ").map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + "</ol>" : "")
+        + '</li>').join("")
+      + '</ol></section>').join("") + '</section></section>';
+  const activityList = () => '<section class="panel practice-panel" aria-labelledby="extra-activities-title">'
+    + '<h2 id="extra-activities-title">6.2 Activitats</h2>'
+    + '<p class="practice-intro">Resol cada exercici i obre la fletxa per comprovar els passos.</p>'
+    + '<div class="practice-list">' + activities.map(([title, question, steps], index) =>
+      '<article class="practice-activity"><div class="practice-heading"><span class="practice-number" aria-hidden="true">'
+      + (index + 1) + '</span><h3>' + escapeHtml(title) + '</h3></div>'
+      + '<p class="practice-question">' + exerciseMath(question) + '</p>'
+      + '<details class="practice-solution"><summary>Resolució pas a pas'
+      + '<span class="sr-only"> · activitat ' + (index + 1) + '</span></summary><ol class="steps">'
+      + steps.map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + '</ol></details></article>'
+    ).join("") + '</div></section>';
+  return '<div class="shell layout">' + sidebar()
+    + '<main id="main" tabindex="-1"><header class="lesson-head" data-color="teal"><h1>6. Exercicis</h1>'
+    + '<nav class="lesson-index exam-nav" aria-label="Exercicis del bloc 6">' + exerciseLinks() + '</nav></header>'
+    + (isExam ? exam() : activityList()) + '</main></div>';
 }
 
 function lessonPage(lesson) {
@@ -245,19 +310,21 @@ function showPower() {
 
 function render(moveFocus = false) {
   const hash = window.location.hash || "#inici";
+  const exerciseScreen = hash === examRoute || hash === activitiesRoute || hash === "#exercicis";
   const escapeScreen = POWER_ESCAPE.screen(hash);
   const practiceGroup = groups.find((group) => practiceRoute(group.id) === hash);
   const challengeGroup = groups.find((group) => challengeRoute(group.id) === hash);
   const lesson = practiceGroup ? lastLesson(practiceGroup.id) : challengeGroup ? lastLesson(challengeGroup.id) : lessons.find((entry) => route(entry) === hash);
-  navigation(escapeScreen?.id ?? lesson?.group);
-  if (escapeScreen) app.innerHTML = POWER_ESCAPE.page(escapeScreen);
+  navigation(exerciseScreen ? "exercicis" : escapeScreen?.id ?? lesson?.group);
+  if (exerciseScreen) app.innerHTML = exercisePage(hash);
+  else if (escapeScreen) app.innerHTML = POWER_ESCAPE.page(escapeScreen);
   else app.innerHTML = lesson ? lessonPage(lesson) : home();
-  const subtitle = practiceGroup ? "Bateria d’activitats · " + practiceGroup.title : escapeScreen?.title ?? lesson?.title;
+  const subtitle = exerciseScreen ? (hash === activitiesRoute ? "Activitats" : "Examen de pràctica") : practiceGroup ? "Bateria d’activitats · " + practiceGroup.title : escapeScreen?.title ?? lesson?.title;
   document.title = subtitle ? subtitle + " · Potències i arrels" : "Potències i arrels pas a pas";
-  if (lesson && window.matchMedia("(max-width: 650px)").matches) {
+  if ((lesson || exerciseScreen) && window.matchMedia("(max-width: 650px)").matches) {
     app.querySelector(".sidebar details").open = false;
   }
-  if (!lesson && !escapeScreen) showPower();
+  if (!lesson && !escapeScreen && !exerciseScreen) showPower();
   if (practiceGroup) {
     const panel = document.getElementById("bateria-activitats");
     panel.focus({ preventScroll: true });
@@ -277,6 +344,14 @@ app.addEventListener("change", (event) => {
 });
 app.addEventListener("submit", POWER_ESCAPE.onSubmit);
 app.addEventListener("click", (event) => {
+  const correctionButton = event.target.closest("[data-exam-correction]");
+  if (correctionButton) {
+    const correction = document.getElementById(correctionButton.getAttribute("aria-controls"));
+    correction.hidden = !correction.hidden;
+    correctionButton.setAttribute("aria-expanded", String(!correction.hidden));
+    if (!correction.hidden) correction.focus();
+    return;
+  }
   if (POWER_ESCAPE.onClick(event)) return;
   const button = event.target.closest("[data-jump]");
   if (!button) return;
