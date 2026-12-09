@@ -6,6 +6,7 @@ const mainNav = document.getElementById("main-nav");
 const byGroup = (id) => lessons.filter((lesson) => lesson.group === id);
 const route = (lesson) => "#" + lesson.group + "/" + lesson.id;
 const lastLesson = (group) => byGroup(group).at(-1);
+const practiceRoute = (group) => route(lastLesson(group)) + "/bateria";
 const challengeRoute = (group) => route(lastLesson(group)) + "/repte-final";
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]
@@ -172,11 +173,40 @@ function sidebar(lesson) {
     const pages = entries.length > 1 ? entries.map((entry) => '<li><a href="' + route(entry) + '"'
       + current(entry === lesson) + ">" + escapeHtml(entry.id + " " + entry.title) + "</a></li>").join("") : "";
     const subsections = '<ul class="toc-subsections">' + pages
+      + '<li><a class="toc-practice" href="' + practiceRoute(group.id) + '">Bateria d’activitats · 20</a></li>'
       + '<li><a class="toc-challenge" href="' + POWER_ESCAPE.path(group.id) + '">Escape room</a></li></ul>';
     return '<li class="toc-section" data-color="' + group.color + '">' + heading + subsections + "</li>";
   }).join("");
   return '<aside class="sidebar"><details open><summary>Índex del tema</summary>'
     + '<nav aria-label="Apartats del tema"><ul class="toc-list">' + sections + "</ul></nav></details></aside>";
+}
+
+
+function practiceMath(value) {
+  return escapeHtml(value).replace(/\^(\([^()]+\)|[−-]?\d+|[a-z])/g, (_, exponent) =>
+    "<sup>" + exponent.replace(/^\((.*)\)$/, "$1") + "</sup>");
+}
+
+function practicePanel(group) {
+  const levels = ["Consolida", "Aplica", "Aprofundeix", "Repte"];
+  const activities = window.MATH_PRACTICE[group.id];
+  return '<section class="panel practice-panel" id="bateria-activitats" tabindex="-1" aria-labelledby="bateria-titol">'
+    + '<p class="kicker">Entrena abans de l’escape room</p><h2 id="bateria-titol">Bateria d’activitats</h2>'
+    + '<p class="practice-intro">20 activitats de dificultat creixent. Resol-les amb paper i llapis i obre la fletxa de cada apartat per comprovar els passos.</p>'
+    + '<nav class="practice-levels" aria-label="Nivells de la bateria">'
+    + levels.map((level, i) => '<button type="button" data-jump="practica-' + (i * 5 + 1) + '">' + level + ' · ' + (i * 5 + 1) + '–' + (i * 5 + 5) + '</button>').join("")
+    + '</nav><div class="practice-list">' + activities.map((activity, i) =>
+      '<article class="practice-activity" id="practica-' + (i + 1) + '" tabindex="-1">'
+      + '<div class="practice-heading"><span class="practice-number" aria-hidden="true">' + (i + 1)
+      + '</span><h3><span class="sr-only">Activitat ' + (i + 1) + '. </span>' + escapeHtml(activity.title)
+      + '</h3><span class="practice-level">' + levels[Math.floor(i / 5)] + '</span></div>'
+      + activity.parts.map((part, j) => '<div class="practice-part"><p class="practice-question">'
+        + (activity.parts.length > 1 ? '<strong>' + String.fromCharCode(97 + j) + ')</strong> ' : "")
+        + practiceMath(part.question) + '</p><details class="practice-solution"><summary>Resolució pas a pas'
+        + '<span class="sr-only"> · activitat ' + (i + 1) + (activity.parts.length > 1 ? ', apartat ' + String.fromCharCode(97 + j) : "") + '</span></summary>'
+        + '<ol class="steps">' + part.steps.map(step => '<li>' + practiceMath(step) + '</li>').join("")
+        + '</ol></details></div>').join("") + '</article>').join("")
+    + '</div></section>';
 }
 
 function lessonPage(lesson) {
@@ -199,6 +229,7 @@ function lessonPage(lesson) {
     + '<section class="panel" id="teoria" tabindex="-1"><h2>Teoria</h2>' + explanations + lessonDiagram(lesson.id) + '</section>'
     + '<section class="panel example" id="exemple" tabindex="-1"><h2>Exemple resolt</h2><ol class="steps">' + steps + '</ol></section>'
     + '<section class="panel" id="activitats" tabindex="-1"><h2>Activitats d’aplicació</h2>' + exercises + '</section>'
+    + (lesson === lastLesson(group.id) ? practicePanel(group) : '')
     + POWER_ESCAPE.launchCard(group.id)
     + '<nav class="lesson-end" aria-label="Pàgines consecutives">' + previous + next + '</nav></main></div>';
 }
@@ -215,18 +246,23 @@ function showPower() {
 function render(moveFocus = false) {
   const hash = window.location.hash || "#inici";
   const escapeScreen = POWER_ESCAPE.screen(hash);
+  const practiceGroup = groups.find((group) => practiceRoute(group.id) === hash);
   const challengeGroup = groups.find((group) => challengeRoute(group.id) === hash);
-  const lesson = challengeGroup ? lastLesson(challengeGroup.id) : lessons.find((entry) => route(entry) === hash);
+  const lesson = practiceGroup ? lastLesson(practiceGroup.id) : challengeGroup ? lastLesson(challengeGroup.id) : lessons.find((entry) => route(entry) === hash);
   navigation(escapeScreen?.id ?? lesson?.group);
   if (escapeScreen) app.innerHTML = POWER_ESCAPE.page(escapeScreen);
   else app.innerHTML = lesson ? lessonPage(lesson) : home();
-  const subtitle = escapeScreen?.title ?? lesson?.title;
+  const subtitle = practiceGroup ? "Bateria d’activitats · " + practiceGroup.title : escapeScreen?.title ?? lesson?.title;
   document.title = subtitle ? subtitle + " · Potències i arrels" : "Potències i arrels pas a pas";
   if (lesson && window.matchMedia("(max-width: 650px)").matches) {
     app.querySelector(".sidebar details").open = false;
   }
   if (!lesson && !escapeScreen) showPower();
-  if (challengeGroup) {
+  if (practiceGroup) {
+    const panel = document.getElementById("bateria-activitats");
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start" });
+  } else if (challengeGroup) {
     const card = document.getElementById("repte-final");
     card.focus({ preventScroll: true });
     card.scrollIntoView({ block: "start" });
