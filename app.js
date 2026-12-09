@@ -197,6 +197,7 @@ function practiceMath(value) {
 function practicePanel(group) {
   const levels = ["Consolida", "Aplica", "Aprofundeix", "Repte"];
   const activities = window.MATH_PRACTICE[group.id];
+  const problems = group.id === "problemes" ? window.MATH_PROBLEMS.battery : [];
   return '<section class="panel practice-panel" id="bateria-activitats" tabindex="-1" aria-labelledby="bateria-titol">'
     + '<p class="kicker">Entrena abans de l’escape room</p><h2 id="bateria-titol">Bateria d’activitats</h2>'
     + '<p class="practice-intro">20 activitats de dificultat creixent. Resol-les amb paper i llapis i obre la fletxa de cada apartat per comprovar els passos.</p>'
@@ -211,8 +212,9 @@ function practicePanel(group) {
         + (activity.parts.length > 1 ? '<strong>' + String.fromCharCode(97 + j) + ')</strong> ' : "")
         + practiceMath(part.question) + '</p><details class="practice-solution"><summary>Resolució pas a pas'
         + '<span class="sr-only"> · activitat ' + (i + 1) + (activity.parts.length > 1 ? ', apartat ' + String.fromCharCode(97 + j) : "") + '</span></summary>'
-        + '<ol class="steps">' + part.steps.map(step => '<li>' + practiceMath(step) + '</li>').join("")
-        + '</ol></details></div>').join("") + '</article>').join("")
+        + (problems[i] ? window.MATH_PROBLEMS.render(problems[i])
+          : '<ol class="steps">' + part.steps.map(step => '<li>' + practiceMath(step) + '</li>').join("") + '</ol>')
+        + '</details></div>').join("") + '</article>').join("")
     + '</div></section>';
 }
 
@@ -272,8 +274,11 @@ function exercisePage(hash) {
     + '<p class="practice-intro">Resol cada exercici i obre la fletxa per comprovar els passos.</p>'
     + '<div class="practice-list">' + activities.map((activity, index) =>
       activityCard(activity, index + 1, '<details class="practice-solution"><summary>Resolució pas a pas'
-        + '<span class="sr-only"> · activitat ' + (index + 1) + '</span></summary><ol class="steps">'
-        + activity[2].map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + '</ol></details>')
+        + '<span class="sr-only"> · activitat ' + (index + 1) + '</span></summary>'
+        + (window.MATH_PROBLEMS.extra[index + 1]
+          ? window.MATH_PROBLEMS.render(window.MATH_PROBLEMS.extra[index + 1])
+          : '<ol class="steps">' + activity[2].map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + '</ol>')
+        + '</details>')
     ).join("") + '</div></section>'
     + '<section class="exam-question" id="activitats-de-practica" tabindex="-1" aria-labelledby="titol-practica">'
     + '<h3 id="titol-practica">21–40 · Activitats de pràctica</h3>'
@@ -300,17 +305,22 @@ function lessonPage(lesson) {
     : "";
   const links = sectionLinks.map(([id, label]) => '<button type="button" data-jump="' + id + '">' + label + "</button>").join("");
   const explanations = lesson.theory.map((paragraph) => "<p>" + escapeHtml(paragraph) + "</p>").join("");
-  const steps = lesson.example.map((step) => "<li>" + escapeHtml(step) + "</li>").join("");
-  const exercises = lesson.exercises.map(({question, answer}, number) => '<article class="exercise"><p class="exercise-question">'
-    + String.fromCharCode(97 + number) + ") " + escapeHtml(question) + '</p><details><summary>Mostra la resolució</summary>'
-    + '<p class="answer">' + escapeHtml(answer) + "</p></details></article>").join("");
+  const { render: renderProblem, examples, lessons: lessonProblems } = window.MATH_PROBLEMS;
+  const example = examples[lesson.id] ? renderProblem(examples[lesson.id])
+    : '<ol class="steps">' + lesson.example.map((step) => "<li>" + escapeHtml(step) + "</li>").join("") + '</ol>';
+  const exercises = lesson.exercises.map(({question, answer}, number) => {
+    const problem = lessonProblems[lesson.id]?.[number];
+    return '<article class="exercise"><p class="exercise-question">'
+      + String.fromCharCode(97 + number) + ") " + escapeHtml(question) + '</p><details><summary>Mostra la resolució</summary>'
+      + (problem ? renderProblem(problem) : '<p class="answer">' + escapeHtml(answer) + '</p>') + '</details></article>';
+  }).join("");
   const previous = index ? '<a href="' + route(lessons[index - 1]) + '">Apartat anterior</a>' : '<a href="#inici">Torna a l’inici</a>';
   const next = index + 1 < lessons.length ? '<a href="' + route(lessons[index + 1]) + '">Apartat següent</a>' : '<a href="#inici">Torna a l’inici</a>';
   return '<div class="shell layout">' + sidebar(lesson) + '<main id="main" tabindex="-1"><header class="lesson-head" data-color="'
     + group.color + '"><h1>' + escapeHtml(groupTitle(group)) + "</h1>" + subtitle
     + '<nav class="lesson-index" aria-label="Dins d’aquest apartat">' + links + '</nav></header>'
     + '<section class="panel" id="teoria" tabindex="-1"><h2>Teoria</h2>' + explanations + lessonDiagram(lesson.id) + '</section>'
-    + '<section class="panel example" id="exemple" tabindex="-1"><h2>Exemple resolt</h2><ol class="steps">' + steps + '</ol></section>'
+    + '<section class="panel example" id="exemple" tabindex="-1"><h2>Exemple resolt</h2>' + example + '</section>'
     + '<section class="panel" id="activitats" tabindex="-1"><h2>Activitats d’aplicació</h2>' + exercises + '</section>'
     + (lesson === lastLesson(group.id) ? practicePanel(group) : '')
     + POWER_ESCAPE.launchCard(group.id)

@@ -248,3 +248,15 @@ button, summary { cursor: pointer; }
 .exam-question ol { padding-inline-start: 1.65rem; }
 .exam-question li + li { margin-top: .5rem; }
 .exam-correction { margin-top: 1.4rem; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--pale-blue); scroll-margin-top: 8rem; }
+
+/* Estructura comuna de les resolucions de problemes. */
+.problem-solution { display: grid; gap: .65rem; margin-block: .7rem .2rem; }
+.problem-solution > div { background: white; border: 1px solid var(--line); border-radius: 9px; padding: .65rem .85rem; }
+.problem-solution .problem-label { color: var(--teal); margin: 0 0 .25rem; }
+.problem-solution :is(p, .steps) { margin-top: 0; }
+.problem-solution .steps { margin-bottom: 0; }
+.problem-solution .problem-answer { background: var(--pale-teal); border-color: #b7dcd3; }
+.problem-diagram { display: inline-grid; justify-items: center; gap: .35rem; margin: .65rem 0 0; }
+.problem-shape { inline-size: 7rem; aspect-ratio: 1; display: grid; place-items: center; border: 2px solid var(--teal); background: var(--pale-teal); padding: .35rem; text-align: center; line-height: 1.25; }
+.problem-shape.problem-frame { border: .65rem solid #a7d7ca; outline: 1px solid var(--teal); }
+.problem-diagram figcaption { color: var(--muted); font-size: .9em; }

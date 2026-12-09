@@ -203,6 +203,13 @@ const artDescriptions = {
       + '"></progress><button type="button" class="escape-button secondary" data-escape-action="pdf">' + (done === total ? "Descarrega l’informe final (PDF)" : "Descarrega l’informe de progrés (PDF)") + "</button></div>";
   }
 
+  function feedbackSolution(group, puzzle) {
+    const problem = puzzle.problem ?? (group === "problemes" || group === "repas"
+      ? window.POWER_ESCAPE_BANK.bankFor(group)[puzzle.level]?.find(({ prompt }) => prompt === puzzle.prompt)?.problem
+      : undefined);
+    return problem ? window.MATH_PROBLEMS.render(problem) : "<p>" + h(puzzle.solution) + "</p>";
+  }
+
   function puzzleView(run) {
     const index = run.index;
     const puzzle = run.puzzles[index];
@@ -217,7 +224,7 @@ const artDescriptions = {
     const feedback = result
       ? '<div id="escape-feedback" class="escape-feedback ' + (result.correct ? "is-correct" : "is-incorrect")
         + '" tabindex="-1" role="status"><strong>' + (result.correct ? "Encert!" : "Prova incorrecta")
-        + "</strong><p>" + h(puzzle.solution) + '</p></div><button type="button" class="escape-button" data-escape-action="next">'
+        + "</strong>" + feedbackSolution(run.group, puzzle) + '</div><button type="button" class="escape-button" data-escape-action="next">'
         + (index + 1 === run.puzzles.length ? "Ves al resultat final" : "Continua a la prova següent") + "</button>"
       : '<form data-escape-form="answer" novalidate><label for="escape-answer">' + h(puzzle.label)
         + '</label><div class="escape-answer-row"><input id="escape-answer" name="answer" type="text" required autocomplete="off" maxlength="48" aria-describedby="escape-answer-error" spellcheck="false">'

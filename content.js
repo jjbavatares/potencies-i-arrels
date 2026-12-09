@@ -509,15 +509,15 @@ window.MATH_CONTENT = {
       ],
       "exercises": [
         {
-          "question": "Una fitxa es triplica a cada pas. Quantes hi ha al pas 5?",
+          "question": "Al pas 0 hi ha una fitxa i el total es triplica a cada pas. Quantes hi ha al pas 5?",
           "answer": "3⁵ = 243 fitxes"
         },
         {
-          "question": "Una peça es duplica a cada pas. Quantes hi ha al pas 6?",
+          "question": "Al pas 0 hi ha una peça i el total es duplica a cada pas. Quantes hi ha al pas 6?",
           "answer": "2⁶ = 64 peces"
         },
         {
-          "question": "Una targeta es quadruplica a cada pas. Quantes hi ha al pas 4?",
+          "question": "Al pas 0 hi ha una targeta i el total es quadruplica a cada pas. Quantes hi ha al pas 4?",
           "answer": "4⁴ = 256 targetes"
         },
         {

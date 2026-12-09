@@ -408,12 +408,12 @@ window.MATH_EXERCICIS = {
     [
       "Rajoles i superfície",
       "Amb 169 rajoles quadrades de 20 cm de costat es forma un quadrat, sense juntes ni espais. Calcula el costat i l’àrea del quadrat gran en metres i metres quadrats.",
-      "Costat: 2,6 m. Àrea: 6,76 m²."
+      "El quadrat gran fa 2,6 m de costat i té una àrea de 6,76 m²."
     ],
     [
       "Patró que es duplica",
       "Al pas 0 hi ha 3 fitxes i a cada pas se’n duplica el nombre. Quantes fitxes hi ha al pas 6?",
-      "192 fitxes."
+      "Al pas 6 hi ha 192 fitxes."
     ],
     [
       "Potències, arrels i jerarquia",
@@ -438,7 +438,7 @@ window.MATH_EXERCICIS = {
     [
       "El quadrat més gran possible",
       "Tens 250 fitxes. Quantes en sobren quan formes el quadrat més gran? Quantes n’has d’afegir a les 250 per formar el quadrat següent?",
-      "En sobren 25 i en cal afegir 6 a les 250."
+      "Sobren 25 fitxes en formar el quadrat més gran, i cal afegir-ne 6 a les 250 per formar el següent."
     ],
     [
       "Cadena de quocients, potències i arrels",
@@ -448,7 +448,7 @@ window.MATH_EXERCICIS = {
     [
       "Capes d’un cub",
       "Amb 729 cubets iguals es forma un cub. Se’n retira tota la capa superior. Després, de la figura que queda, es retira una capa vertical lateral completa. Quants cubets queden?",
-      "576 cubets."
+      "Després de retirar les dues capes, queden 576 cubets."
     ]
   ]
 };
