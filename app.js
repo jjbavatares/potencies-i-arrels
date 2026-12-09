@@ -230,7 +230,7 @@ function exerciseLinks(inSidebar = false) {
 
 function exercisePage(hash) {
   const isExam = hash === examRoute;
-  const { questions, activities } = window.MATH_EXERCICIS;
+  const { questions, activities, independentActivities } = window.MATH_EXERCICIS;
   const exam = () => '<section class="panel" aria-labelledby="practice-exam-title">'
     + '<h2 id="practice-exam-title">6.2 Examen de pràctica</h2>'
     + '<p>No es pot fer servir la calculadora. Escriu els passos i justifica el signe quan es demani.</p>'
@@ -257,17 +257,35 @@ function exercisePage(hash) {
         + (solution ? '<ol class="steps">' + solution.split(" = ").map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + "</ol>" : "")
         + '</li>').join("")
       + '</ol></section>').join("") + '</section></section>';
+  const activityCard = ([title, question], number, solution = "") =>
+    '<article class="practice-activity"><div class="practice-heading"><span class="practice-number" aria-hidden="true">'
+    + number + '</span><h4><span class="sr-only">Activitat ' + number + '. </span>' + escapeHtml(title) + '</h4></div>'
+    + '<p class="practice-question">' + exerciseMath(question) + '</p>' + solution + '</article>';
   const activityList = () => '<section class="panel practice-panel" aria-labelledby="extra-activities-title">'
     + '<h2 id="extra-activities-title">6.1 Activitats</h2>'
+    + '<nav class="lesson-index" aria-label="Parts de les activitats">'
+    + '<button type="button" data-jump="activitats-amb-resolucio">1–20 · Amb resolució</button>'
+    + '<button type="button" data-jump="activitats-de-practica">21–40 · Pràctica</button>'
+    + '<button type="button" data-jump="solucions-de-practica">Solucions 21–40</button></nav>'
+    + '<section class="exam-question" id="activitats-amb-resolucio" tabindex="-1" aria-labelledby="titol-amb-resolucio">'
+    + '<h3 id="titol-amb-resolucio">1–20 · Activitats amb resolució</h3>'
     + '<p class="practice-intro">Resol cada exercici i obre la fletxa per comprovar els passos.</p>'
-    + '<div class="practice-list">' + activities.map(([title, question, steps], index) =>
-      '<article class="practice-activity"><div class="practice-heading"><span class="practice-number" aria-hidden="true">'
-      + (index + 1) + '</span><h3>' + escapeHtml(title) + '</h3></div>'
-      + '<p class="practice-question">' + exerciseMath(question) + '</p>'
-      + '<details class="practice-solution"><summary>Resolució pas a pas'
-      + '<span class="sr-only"> · activitat ' + (index + 1) + '</span></summary><ol class="steps">'
-      + steps.map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + '</ol></details></article>'
-    ).join("") + '</div></section>';
+    + '<div class="practice-list">' + activities.map((activity, index) =>
+      activityCard(activity, index + 1, '<details class="practice-solution"><summary>Resolució pas a pas'
+        + '<span class="sr-only"> · activitat ' + (index + 1) + '</span></summary><ol class="steps">'
+        + activity[2].map((step) => '<li>' + exerciseMath(step) + '</li>').join("") + '</ol></details>')
+    ).join("") + '</div></section>'
+    + '<section class="exam-question" id="activitats-de-practica" tabindex="-1" aria-labelledby="titol-practica">'
+    + '<h3 id="titol-practica">21–40 · Activitats de pràctica</h3>'
+    + '<p class="practice-intro">Fes els exercicis de menys a més dificultat. Trobaràs les respostes al final.</p>'
+    + '<div class="practice-list">' + independentActivities.map((activity, index) =>
+      activityCard(activity, activities.length + index + 1)
+    ).join("") + '</div></section>'
+    + '<section class="exam-question" id="solucions-de-practica" tabindex="-1" aria-labelledby="titol-solucions-practica">'
+    + '<h3 id="titol-solucions-practica">Solucions de les activitats 21–40</h3>'
+    + '<ol start="' + (activities.length + 1) + '">' + independentActivities.map(([, , answer]) =>
+      '<li>' + exerciseMath(answer) + '</li>'
+    ).join("") + '</ol></section></section>';
   return '<div class="shell layout">' + sidebar()
     + '<main id="main" tabindex="-1"><header class="lesson-head" data-color="teal"><h1>6. Exercicis</h1>'
     + '<nav class="lesson-index exam-nav" aria-label="Exercicis del bloc 6">' + exerciseLinks() + '</nav></header>'
