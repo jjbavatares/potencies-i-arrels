@@ -134,7 +134,7 @@ function navigation(activeGroup) {
   mainNav.innerHTML = '<a href="#inici"' + current(!activeGroup) + '>Inici</a>'
     + groups.map((group) => '<a href="' + route(byGroup(group.id)[0]) + '"'
       + current(group.id === activeGroup) + ">" + escapeHtml(group.title) + "</a>").join("")
-    + '<a href="' + examRoute + '"' + current(activeGroup === "exercicis") + '>Exercicis</a>';
+    + '<a href="' + activitiesRoute + '"' + current(activeGroup === "exercicis") + '>Exercicis</a>';
 }
 
 function experiment() {
@@ -165,7 +165,7 @@ function home() {
     + '</div></section><section class="path" aria-labelledby="ruta"><h2 id="ruta">Apartats del tema</h2>'
     + '<div class="card-grid">' + cards
     + '<article class="card" data-color="teal"><h3>6. Exercicis</h3><p>Examen de pràctica i activitats amb resolució pas a pas.</p>'
-    + '<a href="' + examRoute + '">Obre l’apartat</a></article></div></section>' + experiment() + '</main>';
+    + '<a href="' + activitiesRoute + '">Obre l’apartat</a></article></div></section>' + experiment() + '</main>';
 }
 
 function sidebar(lesson) {
@@ -184,7 +184,7 @@ function sidebar(lesson) {
   }).join("");
   return '<aside class="sidebar"><details open><summary>Índex del tema</summary>'
     + '<nav aria-label="Apartats del tema"><ul class="toc-list">' + sections
-    + '<li class="toc-section" data-color="teal"><a class="toc-heading" href="' + examRoute + '"><span>6.</span><span>Exercicis</span></a>'
+    + '<li class="toc-section" data-color="teal"><a class="toc-heading" href="' + activitiesRoute + '"><span>6.</span><span>Exercicis</span></a>'
     + '<ul class="toc-subsections">' + exerciseLinks(true) + '</ul></li></ul></nav></details></aside>';
 }
 
@@ -221,18 +221,18 @@ function exerciseMath(value) {
 }
 
 function exerciseLinks(inSidebar = false) {
-  const links = [[examRoute, "6.1 Examen de pràctica"], [activitiesRoute, "6.2 Activitats"]];
+  const links = [[activitiesRoute, "6.1 Activitats"], [examRoute, "6.2 Examen de pràctica"]];
   return links.map(([href, label]) => {
-    const link = '<a href="' + href + '"' + current(window.location.hash === href || (href === examRoute && window.location.hash === "#exercicis")) + ">" + label + "</a>";
+    const link = '<a href="' + href + '"' + current(window.location.hash === href || (href === activitiesRoute && window.location.hash === "#exercicis")) + ">" + label + "</a>";
     return inSidebar ? "<li>" + link + "</li>" : link;
   }).join("");
 }
 
 function exercisePage(hash) {
-  const isExam = hash !== activitiesRoute;
+  const isExam = hash === examRoute;
   const { questions, activities } = window.MATH_EXERCICIS;
   const exam = () => '<section class="panel" aria-labelledby="practice-exam-title">'
-    + '<h2 id="practice-exam-title">6.1 Examen de pràctica</h2>'
+    + '<h2 id="practice-exam-title">6.2 Examen de pràctica</h2>'
     + '<p>No es pot fer servir la calculadora. Escriu els passos i justifica el signe quan es demani.</p>'
     + '<div class="exam-actions">'
     + '<a class="cta" href="examen-practica-potencies.pdf" download>Descarrega l’examen (PDF)</a>'
@@ -258,7 +258,7 @@ function exercisePage(hash) {
         + '</li>').join("")
       + '</ol></section>').join("") + '</section></section>';
   const activityList = () => '<section class="panel practice-panel" aria-labelledby="extra-activities-title">'
-    + '<h2 id="extra-activities-title">6.2 Activitats</h2>'
+    + '<h2 id="extra-activities-title">6.1 Activitats</h2>'
     + '<p class="practice-intro">Resol cada exercici i obre la fletxa per comprovar els passos.</p>'
     + '<div class="practice-list">' + activities.map(([title, question, steps], index) =>
       '<article class="practice-activity"><div class="practice-heading"><span class="practice-number" aria-hidden="true">'
@@ -319,7 +319,7 @@ function render(moveFocus = false) {
   if (exerciseScreen) app.innerHTML = exercisePage(hash);
   else if (escapeScreen) app.innerHTML = POWER_ESCAPE.page(escapeScreen);
   else app.innerHTML = lesson ? lessonPage(lesson) : home();
-  const subtitle = exerciseScreen ? (hash === activitiesRoute ? "Activitats" : "Examen de pràctica") : practiceGroup ? "Bateria d’activitats · " + practiceGroup.title : escapeScreen?.title ?? lesson?.title;
+  const subtitle = exerciseScreen ? (hash === examRoute ? "Examen de pràctica" : "Activitats") : practiceGroup ? "Bateria d’activitats · " + practiceGroup.title : escapeScreen?.title ?? lesson?.title;
   document.title = subtitle ? subtitle + " · Potències i arrels" : "Potències i arrels pas a pas";
   if ((lesson || exerciseScreen) && window.matchMedia("(max-width: 650px)").matches) {
     app.querySelector(".sidebar details").open = false;
