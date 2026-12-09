@@ -147,8 +147,11 @@ function home() {
   const cards = groups.map((group) => '<article class="card" data-color="' + group.color + '">'
     + "<h3>" + escapeHtml(groupTitle(group)) + "</h3><p>" + escapeHtml(group.summary) + "</p>"
     + '<a href="' + route(byGroup(group.id)[0]) + '">Obre l’apartat</a></article>').join("");
-  const art = '<div class="hero-fallback">' + square(4, "Setze caselles en un quadrat de quatre per quatre")
-    + '<div><p>4² = 16</p><p>√16 = 4</p></div></div>';
+  const art = '<img class="hero-icon" src="icons/potencies-arrels.png?v=20261209" '
+    + 'srcset="icons/icon-512.png?v=20261209 512w, icons/potencies-arrels.png?v=20261209 1254w" '
+    + 'sizes="(max-width: 650px) calc(100vw - 28px), (max-width: 920px) 45vw, 540px" '
+    + 'width="1254" height="1254" fetchpriority="high" decoding="async" '
+    + 'alt="Icona de potències i arrels: arrel quadrada daurada, cub blau i exponent dos">';
   return '<main id="main" class="shell home" tabindex="-1"><section class="hero">'
     + '<div><p class="kicker">Matemàtiques · 2n d’ESO · Grup A</p><h1>Potències i arrels<br>pas a pas</h1>'
     + '<p class="lead">Aprèn a interpretar potències i arrels, aplicar-ne les propietats i resoldre problemes.</p>'

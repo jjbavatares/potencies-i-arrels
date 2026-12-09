@@ -165,3 +165,28 @@ button, summary { cursor: pointer; }
   .card-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
   .path { margin-top: 29px; }
 }
+
+/* Identitat visual de potències i arrels. */
+.brand-icon {
+  display: block;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  object-fit: cover;
+  padding: 0;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgb(22 16 139 / 20%);
+}
+.hero-art {
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1;
+  min-height: 0;
+  justify-self: center;
+  border-radius: 24px;
+}
+.hero-icon { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+@media (max-width: 650px) {
+  .brand-icon { width: 60px; height: 60px; flex-basis: 60px; border-radius: 14px; }
+  .hero-art { min-height: 0; max-width: 440px; }
+}
